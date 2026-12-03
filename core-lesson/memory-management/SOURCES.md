@@ -246,3 +246,37 @@ your VM, shown in the notes. Untagged, unmarked claims are bugs — check them.
 | coverage-guided fuzzer vs magic-gated heap overflow | cracks "FUZZ" + crashes in **< 1 s** | exercise |
 | coverage-BLIND (random) fuzzer, same target | **20,000,000 iters, no crash** (~1 in 2³²) | exercise |
 | reproducer dumped via | `__sanitizer_set_death_callback` (no per-iter I/O) | exercise |
+
+## Lesson 19 — From bug to primitive (applied research, Phase F)
+| Key | Source |
+|---|---|
+| `[SAFELINK]` | glibc 2.32 Safe-Linking (reused, Lesson 17). https://sourceware.org/git/?p=glibc.git;a=commit;h=a1a486d70ebcc47a686ff5846875eacad0940e41 |
+| `[HPC §4]` | Alheraki, *The Hidden Power: C++26 in Offensive & Defensive Cybersecurity* — heap exploitation, defensively. |
+| `[PHRACK-malloc]` | Phrack 57:9, *Once upon a free()* — free-list/unlink technique (mechanism only). http://phrack.org/issues/57/9.html |
+| `[SHELLPHISH-how2heap]` | shellphish/how2heap — catalogue of heap techniques (reference). https://github.com/shellphish/how2heap |
+
+## Machine facts (measured on your VM, 2026-10-08, Lesson 19; GCC 15.2.0 + ASan, local lab)
+| Fact | Value | How |
+|---|---|---|
+| free-list poisoning on a vulnerable pool | malloc returns `&g_target`; arbitrary write 0xC0FFEE ACHIEVED | `pwn.cpp` / exercise |
+| ASan on that intra-pool overflow | no report (one backing allocation, Lesson 10.5) | `pwn.cpp` |
+| same exploit vs hardened pool (safe-linking + range check) | DEFEATED: alloc returns nullptr, corruption_detected=1, g_target intact | `pwn2.cpp` / exercise |
+| UAF → type confusion | freed `Session`'s is_admin flips to 1 after block reused as `Blob` | `uaf.cpp` |
+
+## Lesson 20 — Reading the machine (RE on-ramp, Phase F)
+| Key | Source |
+|---|---|
+| `[SYSV-ABI]` | System V AMD64 ABI — argument registers, calling convention. https://gitlab.com/x86-psABIs/x86-64-ABI |
+| `[MAN-objdump]` | `objdump(1)`. https://man7.org/linux/man-pages/man1/objdump.1.html |
+| `[MAN-readelf]` | `readelf(1)`. https://man7.org/linux/man-pages/man1/readelf.1.html |
+| `[GDB]` | GDB manual. https://sourceware.org/gdb/current/onlinedocs/gdb/ |
+| `[ELF]` | ELF format spec. https://refspecs.linuxfoundation.org/elf/elf.pdf |
+
+## Machine facts (measured on your VM, 2026-10-08, Lesson 20; GCC 15.2.0, x86-64)
+| Fact | Value | How |
+|---|---|---|
+| greet() frame | `push rbp;mov rbp,rsp;sub rsp,0x20`; buf at `[rbp-0x10]`; `call strcpy@plt`; `leave;ret` | objdump |
+| readelf type (teaching build) | EXEC (non-PIE, fixed addresses) | readelf -h |
+| stripped binary symbols | `nm: no symbols`, but `strcpy@plt` + call site still in disasm | nm / objdump |
+| overflow offset -> RIP control | 24 bytes reaches saved RIP; 28 bytes -> RIP=0x41414141 | gdb |
+| hardened build (canary+PIE), same input | `*** stack smashing detected ***` (aborts before ret) | run |

@@ -72,9 +72,9 @@ Each lesson = a `notes/NN-topic/` folder + an `exercises/NN-topic/` project with
 | # | Lesson | You will build |
 |---|---|---|
 | 18 | Fuzzing your own code *(done)* | a minimal coverage-guided fuzzer that finds a magic-gated heap overflow |
-| 19 | From bug to primitive (controlled exploitation, local lab) | a working PoC against your Lesson-7 allocator, defeated by Lesson-17 hardening |
-| 20 | Reading the machine (RE on-ramp) | find a bug in a stripped binary of your own code (gdb/objdump/Ghidra) |
-| 21 | The capstone detector + a real finding | assemble 8+16+17 into a heap detector (link-in **and** `LD_PRELOAD`); writeup |
+| 19 | From bug to primitive (controlled exploitation, local lab) *(done)* | a working PoC against your Lesson-7 allocator, defeated by Lesson-17 hardening |
+| 20 | Reading the machine (RE on-ramp) *(done)* | find a bug in a stripped binary of your own code (gdb/objdump/Ghidra) |
+| 21 | The capstone detector + a real finding *(done)* | assemble 8+16+17 into a heap detector (link-in **and** `LD_PRELOAD`); writeup |
 | 22 | Weak memory & microarchitecture | atomics on ARM under qemu; defensive cache-timing side channels |
 
 ## How to study a lesson
@@ -90,7 +90,7 @@ Each lesson = a `notes/NN-topic/` folder + an `exercises/NN-topic/` project with
 ## Status
 
 - Lessons 1–8 + 10–16 are complete (`notes/`, `exercises/`). Lesson 7 = your own free-list
-  allocator (split + coalesce); Lesson 8 = a counting global `operator new`; Lesson 10 = arena + pool + a `pmr::memory_resource`; Lesson 11 = a `Vector<T>` with the strong guarantee; Lesson 12 = your own `UniquePtr`/`SharedPtr`/`WeakPtr`; Lesson 13 = a `SmallVector<T,N>` with inline storage (all under ASan+UBSan); Lesson 14 = a lock-free SPSC ring buffer and Lesson 15 = a bounded lock-free MPMC queue (both TSan-clean). Phases A–E COMPLETE. Lesson 16 = a mini leak detector; Lesson 17 = a hardened allocator (canaries + safe-linking). The full core curriculum (1–17) is built. **Phase F (applied research, 18–22) is underway:** Lesson 18 = a coverage-guided fuzzer that finds a magic-gated heap overflow (built on GCC `-fsanitize-coverage` + ASan; measured <1s vs 20M-iter random miss). Next: 19 exploitation PoC, 20 RE on-ramp, 21 capstone detector, 22 weak memory. (Lesson 9 = alignment, already done.)
+  allocator (split + coalesce); Lesson 8 = a counting global `operator new`; Lesson 10 = arena + pool + a `pmr::memory_resource`; Lesson 11 = a `Vector<T>` with the strong guarantee; Lesson 12 = your own `UniquePtr`/`SharedPtr`/`WeakPtr`; Lesson 13 = a `SmallVector<T,N>` with inline storage (all under ASan+UBSan); Lesson 14 = a lock-free SPSC ring buffer and Lesson 15 = a bounded lock-free MPMC queue (both TSan-clean). Phases A–E COMPLETE. Lesson 16 = a mini leak detector; Lesson 17 = a hardened allocator (canaries + safe-linking). The full core curriculum (1–17) is built. **Phase F (applied research, 18–22) is underway:** Lesson 18 = a coverage-guided fuzzer that finds a magic-gated heap overflow (built on GCC `-fsanitize-coverage` + ASan; measured <1s vs 20M-iter random miss). Lesson 19 = a working free-list-poisoning PoC (arbitrary write) on your own pool, defeated by safe-linking. Lesson 20 = find a stack overflow in a STRIPPED binary of your own code + prove RIP control in gdb (offset 28 -> RIP=0x41414141), canary defeats it. Lesson 21 = a heap-bug detector (canary+table+backtrace) in BOTH link-in and LD_PRELOAD forms, catching overflow/double-free/invalid-free/leak. Next: 22 weak memory (needs qemu-user + aarch64 cross-gcc). (Lesson 9 = alignment, already done.)
 - Lesson 9 (alignment & direct I/O) is complete under
   `../modern-cpp-algorithms/notes/aligned-memory-direct-io/` + its exercises.
 - Other lessons are built in order. Each `notes/NN-*/00-README.md` says whether it is complete.
